@@ -1,0 +1,33 @@
+{
+  "releases": { "1": "1.3.0", "2": null },
+  "later_files": {
+    "data/mission_items.json": 2, "data/new_game.json": 2, "data/progress.json": 2, "data/random_items.json": 2,
+    "data/recruits.json": 2, "data/rumors.json": 2, "data/world_map.json": 2
+  },
+  "areas": {
+    "abilities": ["data/abilities.json", "data/ability_lists.json", "data/effects.json"],
+    "battles": ["data/battles.json"],
+    "characters": ["data/characters.json"],
+    "clans": ["data/clans.json"],
+    "events": ["data/events/", "data/scenes.json"],
+    "font": ["data/font.json", "graphics/font/"],
+    "interface": ["data/interface_icons.json", "graphics/"],
+    "items": ["data/items.json", "data/mission_items.json", "data/random_items.json", "data/item_icons.json", "graphics/item_icons/"],
+    "jobs": ["data/jobs.json", "graphics/job_labels/"],
+    "laws": ["data/laws.json"],
+    "maps": ["data/maps.json", "data/map_palettes.json", "data/map_animations.json", "graphics/maps/"],
+    "missions": ["data/missions.json"],
+    "music": ["audio/songs/"],
+    "portraits": ["data/portraits.json", "graphics/portraits/"],
+    "progress": ["data/progress.json", "data/new_game.json"],
+    "recruits": ["data/recruits.json"],
+    "rumors": ["data/rumors.json"],
+    "sounds": ["audio/samples/", "data/instruments.json"],
+    "sprites": ["data/sprites.json", "data/animations/", "graphics/sprites/", "graphics/menu_units/"],
+    "status": ["data/status_rules.json", "graphics/status_signs/"],
+    "texts": ["text/"],
+    "unit_colors": ["data/palettes.json"],
+    "world_map": ["data/world_map.json"]
+  },
+  "blocked": []
+}

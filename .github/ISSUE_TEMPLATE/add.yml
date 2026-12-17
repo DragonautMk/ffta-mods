@@ -1,0 +1,20 @@
+name: Add or update a mod
+description: Paste the link of your mod, or drop its .zip. It is checked and listed by itself.
+title: "Add a mod"
+labels: [add]
+body:
+  - type: textarea
+    id: mod
+    attributes:
+      label: Link or .zip of the mod
+      description: The link of its public repository (GitHub, GitLab, Codeberg…), or drag the `.zip` of its folder in here. Name, description and version come from `mod.toml`.
+      placeholder: https://github.com/you/your-mod
+    validations:
+      required: true
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Content
+      options:
+        - label: I may share this mod, and it contains no ROM, save or file exported from the original game.
+          required: true

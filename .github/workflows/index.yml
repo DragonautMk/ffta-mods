@@ -1,0 +1,48 @@
+name: Index
+on:
+  issues:
+    types: [opened, edited, reopened]
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions: {}
+concurrency:
+  group: index
+jobs:
+  index:
+    if: github.event_name != 'issues' || (github.event.issue.state == 'open' && (contains(github.event.issue.labels.*.name, 'add') || contains(github.event.issue.labels.*.name, 'remove')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - run: |
+          python3 -m unittest
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 index.py run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+      - run: cp mods.json config.json site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+  page:
+    needs: index
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

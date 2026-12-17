@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Mods for FFTA DE-ReBuild</title>
+<meta name="description" content="Find mods for FFTA DE-ReBuild and add your own.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232f6b4f'/%3E%3Cpath d='M4 4h8v3H7v2h4v3H4z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wide">
+    <h1>Mods</h1>
+    <p>for <a href="https://github.com/DragonautMk/FFTA-DE-ReBuild/releases">FFTA DE-ReBuild</a></p>
+    <a class="button" href="#add">Add your mod</a>
+  </div>
+</header>
+<main class="wide">
+  <ol class="steps">
+    <li>Choose <b>Copy link</b> on a mod.</li>
+    <li>In the game, open <b>System &gt; Mods</b> and choose <b>Add a mod from the copied link</b>.</li>
+    <li>Choose <b>Restart with these mods</b>.</li>
+  </ol>
+
+  <form class="filters" role="search">
+    <label>Search <input type="search" id="search" autocomplete="off" placeholder="Name, author or words"></label>
+    <label>Changes <select id="area"><option value="">Anything</option></select></label>
+    <label>Order <select id="order"><option value="updated">Latest first</option><option value="name">Name</option></select></label>
+  </form>
+  <p id="count" role="status"></p>
+  <ul id="mods"></ul>
+  <noscript><p>This page needs JavaScript. The list is also in <a href="https://github.com/DragonautMk/ffta-mods/blob/main/mods.json">mods.json</a>.</p></noscript>
+
+  <section id="add">
+    <h2>Add your mod</h2>
+    <p>Paste the link of its public repository. Name, description and version come from its <code>mod.toml</code>, and later versions are found by themselves.</p>
+    <form id="send">
+      <input type="text" id="link" inputmode="url" autocomplete="off" aria-label="Link of your mod" placeholder="https://github.com/you/your-mod">
+      <button class="button">Continue on GitHub</button>
+    </form>
+    <p>No repository? <a id="file" href="https://github.com/DragonautMk/ffta-mods/issues/new?template=add.yml">Drop the .zip of your mod in the form</a> and this site keeps it for you.</p>
+    <p class="quiet">You need a free GitHub account. The mod is checked and listed in a few minutes, without waiting for a person.
+      <a href="https://github.com/DragonautMk/FFTA-DE-ReBuild/blob/main/docs/modding.md">How to make a mod</a></p>
+  </section>
+</main>
+<footer class="wide">
+  <p>Mods belong to their authors and are not checked by a person. The game installs only their data, never programs.
+  <a href="https://github.com/DragonautMk/ffta-mods/issues/new?template=remove.yml">Remove or report a mod</a> · <a href="https://github.com/DragonautMk/ffta-mods">How this index works</a></p>
+</footer>
+<div id="notice" role="status"></div>
+<script src="page.js"></script>
+</body>
+</html>

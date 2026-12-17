@@ -1,0 +1,81 @@
+"""Rules that need no network: python3 -m unittest"""
+import io, unittest, zipfile
+import index
+from index import Refused
+
+TOML = b'id = "hats"\napi = 1\nname = "Hats"\nversion = "1.0"\ndescription = "New hats"\n'
+
+
+def packed(**more):
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as archive:
+        for name, data in ({"hats/mod.toml": TOML, "hats/data/items.json": b"{}"} | more).items():
+            archive.writestr(name, data)
+    return out.getvalue()
+
+
+def entry(link="https://example.org/a/hats", **more):
+    return {"id": "hats", "name": "Hats", "version": "1.0", "link": link} | more
+
+
+class Rules(unittest.TestCase):
+    def refused(self, part, act, *arguments):
+        with self.assertRaises(Refused) as caught:
+            act(*arguments)
+        self.assertIn(part, str(caught.exception))
+
+    def test_links(self):
+        for text, found in {
+            "https://github.com/a/b": ("https://github.com/a/b", ""),
+            "github.com/a/b.git": ("https://github.com/a/b", ""),
+            "https://github.com/a/b/tree/main/mods/x": ("https://github.com/a/b", "main/mods/x"),
+            "https://gitlab.com/a/b/c/-/tree/main": ("https://gitlab.com/a/b/c", "main"),
+            "https://codeberg.org/a/b/src/branch/main/x": ("https://codeberg.org/a/b", "main/x"),
+            "https://example.org/x.zip?a=1": ("https://example.org/x.zip?a=1", None),
+        }.items():
+            self.assertEqual(index.parse_link(text), found)
+        for text in ("http://github.com/a/b", "https://me@github.com/a/b", "https://127.0.0.1/a/b", "https://localhost/a/b", "https://github.com/a", "https://github.com/a/../b", "file:///etc/x.zip", "https://a.b/c/d --upload-pack=x"):
+            self.refused("", index.parse_link, text)
+
+    def test_a_zip_is_described_and_packed_without_its_outer_folder(self):
+        files = index.open_zip(packed(**{"hats/run.exe": b"x"}))
+        found = index.describe(None, list(files), files.__getitem__)
+        self.assertEqual((found["id"], found["areas"]), ("hats", ["items"]))
+        again = index.open_zip(index.pack(files))
+        self.assertEqual(sorted(again), ["data/items.json", "mod.toml"])
+        self.assertEqual(index.pack(files), index.pack(again))
+
+    def test_mods_that_the_game_would_refuse_are_refused(self):
+        def look(**more):
+            files = index.open_zip(packed(**{"hats/" + name: data for name, data in more.items()}))
+            index.describe("v1.0", list(files), files.__getitem__)
+        look()
+        self.refused("ROM", lambda: look(**{"ffta.GBA": b""}))
+        self.refused("originals", lambda: look(**{"originals/data/items.json": b"{}"}))
+        self.refused("needs `api = 2`", lambda: look(**{"data/world_map.json": b"{}"}))
+        self.refused("not valid JSON", lambda: look(**{"data/jobs.json": b"{"}))
+        self.refused("highest tag", lambda: look(**{"mod.toml": TOML.replace(b"1.0", b"1.1")}))
+        self.refused("lacks `description`", lambda: look(**{"mod.toml": TOML.replace(b"New hats", b"")}))
+        self.refused("not a `.zip`", index.open_zip, b"hello")
+
+    def test_nobody_replaces_the_mod_of_another(self):
+        found = {"mods": []}
+        self.assertEqual(index.put(found, entry(), "ann"), "added")
+        self.refused("another mod", index.put, found, entry("https://example.org/b/hats"), "bob")
+        self.assertEqual(index.put(found, entry(version="1.1"), "bob"), "updated")
+        self.assertEqual((found["mods"][0]["by"], len(found["mods"])), ("ann", 1))
+        self.refused("another mod", lambda: index.put(found, entry(), "bob", sent=True))
+        self.assertEqual(index.put(found, entry("https://example.org/ann/new"), "ann"), "updated")
+
+    def test_only_the_author_removes_a_mod(self):
+        found = {"mods": [entry("https://github.com/Ann/hats", by="bob")]}
+        issue = lambda user: {"body": "### Mod\n\nhats", "author": {"login": user}}
+        self.assertIsNone(index.remove(found, issue("eve")))
+        self.assertIn("no longer", index.remove(found, issue("ann")))
+        self.assertEqual(found["mods"], [])
+
+    def test_texts_carry_no_markup(self):
+        self.assertEqual(index.plain("a\n# <b>@bob</b> `x` [y](z)"), "a # bbob/b x y(z)")
+
+
+unittest.main() if __name__ == "__main__" else None

@@ -1,0 +1,17 @@
+name: Remove or report a mod
+description: Take your own mod out of the index, or tell us about a problem with one.
+title: "Remove or report a mod"
+labels: [remove]
+body:
+  - type: input
+    id: mod
+    attributes:
+      label: Id of the mod
+      description: Your own mod is removed by itself.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What is wrong
+      description: Only for the mod of someone else.
