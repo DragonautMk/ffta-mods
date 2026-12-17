@@ -1,4 +1,21 @@
 {
   "checked": "2026-12-17",
-  "mods": []
+  "mods": [
+    {
+      "id": "no-laws",
+      "name": "No Laws",
+      "version": "0.9",
+      "author": "DragonautMk",
+      "description": "Beta. Laws forbid nothing: no yellow or red cards, and you still earn judge points",
+      "areas": [
+        "laws"
+      ],
+      "api": 1,
+      "needs": [],
+      "link": "https://github.com/DragonautMk/ffta-no-laws",
+      "by": "DragonautMk",
+      "added": "2026-12-17",
+      "updated": "2026-12-17"
+    }
+  ]
 }
