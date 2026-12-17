@@ -2,6 +2,23 @@
   "checked": "2026-12-17",
   "mods": [
     {
+      "id": "mythril-clans",
+      "name": "Mythril Clans",
+      "version": "0.9",
+      "author": "DragonautMk",
+      "description": "Beta. Every clan beaten on the world map leaves a Mythril weapon instead of a random item",
+      "areas": [
+        "items",
+        "missions"
+      ],
+      "api": 2,
+      "needs": [],
+      "link": "https://github.com/DragonautMk/ffta-mythril-clans",
+      "by": "DragonautMk",
+      "added": "2026-12-17",
+      "updated": "2026-12-17"
+    },
+    {
       "id": "no-laws",
       "name": "No Laws",
       "version": "0.9",
