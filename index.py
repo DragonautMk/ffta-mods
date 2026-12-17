@@ -193,14 +193,11 @@ def open_zip(data):
         raise Refused("The file is not a `.zip` that can be opened.")
 
 
-def pack(files):
-    """Only what the game would install, in a file that is the same for the same content."""
-    out = io.BytesIO()
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
-        for name in sorted(files):
-            if name.endswith(KINDS) and ".." not in name and not name.startswith("/"):
-                archive.writestr(zipfile.ZipInfo(name), files[name], zipfile.ZIP_DEFLATED)
-    return out.getvalue()
+def kept(files):
+    """Only what the game would install, with names that are safe everywhere."""
+    part = r"(?!\.)[A-Za-z0-9._ +()-]*[A-Za-z0-9_+()-]"
+    good = lambda name: (name.endswith(KINDS) or name in ("LICENSE", "COPYING")) and re.fullmatch(f"{part}(/{part})*", name) and len(name) <= 200
+    return {name: data for name, data in files.items() if good(name)}
 
 
 # ---- What a mod says about itself ----
@@ -275,12 +272,17 @@ def look(link):
     found = []
     for link, tag, names, read in read_repository(url, wanted):
         entry = describe(tag, names, read) | {"link": link}
-        entry["author"] = entry["author"] or plain(urlsplit(url).path.split("/")[1], 60)
+        if not is_kept_here(link):
+            entry["author"] = entry["author"] or plain(urlsplit(url).path.split("/")[1], 60)
         found.append(entry)
     return found
 
 
 # ---- The index ----
+
+def is_kept_here(link):
+    return link.lower().startswith(f"https://github.com/{REPOSITORY}/tree/mod/".lower())
+
 
 def same(a, b):
     return a.lower().rstrip("/") == b.lower().rstrip("/")
@@ -319,9 +321,9 @@ def add(index, issue):
         if link.startswith("https://github.com/user-attachments/files/"):
             files = open_zip(download(link))
             entry = describe(None, list(files), files.__getitem__)
-            # A fixed address, so that the game finds the next version there.
-            entry |= {"link": f"https://github.com/{REPOSITORY}/releases/download/files/{entry['id']}.zip", "author": entry["author"] or user}
-            ready.append((entry, pack(files)))
+            # A branch for each mod: the game finds the next version there and downloads nothing else.
+            entry |= {"link": f"https://github.com/{REPOSITORY}/tree/mod/{entry['id']}", "author": entry["author"] or user}
+            ready.append((entry, kept(files)))
         else:
             ready += [(entry, None) for entry in look(link)]
     lines, trial = [], {"mods": list(index["mods"])}
@@ -329,9 +331,9 @@ def add(index, issue):
         lines.append(f"- **{entry['name']}** {entry['version']} is {put(trial, entry, user, data is not None)}. Link for the game: {entry['link']}")
     for entry, data in ready:
         if data is not None:
-            upload(entry["id"], data)
+            keep(entry, data)
     index["mods"] = trial["mods"]
-    news = "To publish a new version, send the new `.zip` in the same way." if any(data for _, data in ready) else "New versions appear here by themselves within a day."
+    news = "To publish a new version, send the new `.zip` in the same way." if any(data is not None for _, data in ready) else "New versions appear here by themselves within a day."
     return "\n".join(lines + ["", f"It will be on the [page]({page()}) in a few minutes. {news}"])
 
 
@@ -344,8 +346,8 @@ def remove(index, issue):
     if len(named) != 1 or not may(named[0]):
         return None
     index["mods"].remove(named[0])
-    if "/releases/download/files/" in named[0]["link"]:
-        gh("release", "delete-asset", "files", named[0]["id"] + ".zip", "--yes", fails=True)
+    if is_kept_here(named[0]["link"]):
+        here("push", "-q", "origin", f":refs/heads/mod/{named[0]['id']}")
     return f"**{named[0]['name']}** is no longer in the index."
 
 
@@ -378,13 +380,30 @@ def page():
     return f"https://{OWNER.lower()}.github.io/{REPOSITORY.split('/')[1]}/"
 
 
-def upload(name, data):
-    if not gh("release", "view", "files", "--json", "tagName", fails=True):
-        gh("release", "create", "files", "--title", "Files of mods", "--notes", "Mods that were sent as a .zip. The index replaces these files.")
+def here(*arguments, **environment):
+    """Git in the copy of this repository."""
+    return subprocess.run(["git", "-C", str(HERE), *arguments], env=os.environ | environment, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def keep(entry, files):
+    """Put the files of a mod that was sent as a .zip in a branch of its own."""
+    branch = f"refs/heads/mod/{entry['id']}"
     with tempfile.TemporaryDirectory() as place:
-        path = Path(place) / f"{name}.zip"
-        path.write_bytes(data)
-        gh("release", "upload", "files", str(path), "--clobber")
+        for name, data in files.items():
+            path = Path(place) / "files" / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        apart = {"GIT_INDEX_FILE": f"{place}/index", "GIT_WORK_TREE": f"{place}/files", "GIT_DIR": str(HERE / ".git")}
+        here("-c", "core.autocrlf=false", "add", "--force", "--all", f"{place}/files", **apart)
+        tree = here("write-tree", **apart)
+    parents = []
+    if here("ls-remote", "origin", branch):
+        here("fetch", "-q", "--depth", "1", "origin", branch)
+        if here("rev-parse", "FETCH_HEAD^{tree}") == tree:
+            return
+        parents = ["-p", here("rev-parse", "FETCH_HEAD")]
+    commit = here("commit-tree", tree, *parents, "-m", f"{entry['name']} {entry['version']}")
+    here("push", "-q", "origin", f"{commit}:{branch}")
 
 
 def run():

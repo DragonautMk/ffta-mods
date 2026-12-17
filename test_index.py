@@ -37,13 +37,13 @@ class Rules(unittest.TestCase):
         for text in ("http://github.com/a/b", "https://me@github.com/a/b", "https://127.0.0.1/a/b", "https://localhost/a/b", "https://github.com/a", "https://github.com/a/../b", "file:///etc/x.zip", "https://a.b/c/d --upload-pack=x"):
             self.refused("", index.parse_link, text)
 
-    def test_a_zip_is_described_and_packed_without_its_outer_folder(self):
+    def test_a_zip_is_described_and_kept_without_its_outer_folder(self):
         files = index.open_zip(packed(**{"hats/run.exe": b"x"}))
         found = index.describe(None, list(files), files.__getitem__)
         self.assertEqual((found["id"], found["areas"]), ("hats", ["items"]))
-        again = index.open_zip(index.pack(files))
-        self.assertEqual(sorted(again), ["data/items.json", "mod.toml"])
-        self.assertEqual(index.pack(files), index.pack(again))
+        self.assertEqual(sorted(index.kept(files)), ["data/items.json", "mod.toml"])
+        strange = ["../a.json", "/a.json", "a/../b.json", ".git/a.json", "a//b.json", "a\nb.json", "a\\b.json", "x/.a.json", "a.json/"]
+        self.assertEqual(index.kept(dict.fromkeys(strange, b"")), {})
 
     def test_mods_that_the_game_would_refuse_are_refused(self):
         def look(**more):

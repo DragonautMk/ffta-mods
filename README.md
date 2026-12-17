@@ -34,7 +34,7 @@ For the mod of someone else, the maintainer decides.
 | `site/` | The page |
 | `.github/workflows/index.yml` | Runs for each issue and once a day, when it reads every mod again. A mod that cannot be read for seven days is hidden until it can |
 
-Files that were sent are in the release called `files`.
+Each mod that was sent as a `.zip` has a branch of its own, `mod/<id>`.
 
 **For the maintainer**
 

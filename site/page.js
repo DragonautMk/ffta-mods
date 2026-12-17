@@ -47,7 +47,7 @@ function card(mod) {
   button.setAttribute("aria-label", `Copy the link of ${mod.name}`);
   button.addEventListener("click", () => copy(mod));
   actions.append(button);
-  if (mod.link.startsWith("https://") && !mod.link.includes("/releases/download/")) {
+  if (mod.link.startsWith("https://")) {
     const more = make("a", "Details");
     more.href = mod.link;
     more.rel = "noopener noreferrer nofollow";
