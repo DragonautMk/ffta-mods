@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-17",
+  "checked": "2026-12-21",
   "mods": [
     {
       "id": "mythril-clans",
@@ -33,6 +33,38 @@
       "by": "DragonautMk",
       "added": "2026-12-17",
       "updated": "2026-12-17"
+    },
+    {
+      "id": "perfect-world",
+      "name": "Auto Perfect World",
+      "version": "0.9",
+      "author": "DragonautMk",
+      "description": "Beta. Each new region goes by itself to the place on the world map that brings the best treasures",
+      "areas": [
+        "world_map"
+      ],
+      "api": 2,
+      "needs": [],
+      "link": "https://github.com/DragonautMk/ffta-perfect-world",
+      "by": "DragonautMk",
+      "added": "2026-12-21",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "useful-treasures",
+      "name": "Useful Treasures",
+      "version": "0.9",
+      "author": "DragonautMk",
+      "description": "Beta. Placing a region on the world map leaves only treasures worth having, such as Genji armor, Excalibur or a Ribbon",
+      "areas": [
+        "world_map"
+      ],
+      "api": 2,
+      "needs": [],
+      "link": "https://github.com/DragonautMk/ffta-useful-treasures",
+      "by": "DragonautMk",
+      "added": "2026-12-21",
+      "updated": "2026-12-21"
     }
   ]
 }
