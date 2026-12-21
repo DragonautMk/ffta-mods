@@ -19,6 +19,22 @@
       "updated": "2026-12-17"
     },
     {
+      "id": "napulitano",
+      "name": "Napulitano",
+      "version": "0.9",
+      "author": "DragonautMk",
+      "description": "Demo. Neapolitan as a sixth language: the commands, some items and the first scene. The rest stays in Italian",
+      "areas": [
+        "texts"
+      ],
+      "api": 3,
+      "needs": [],
+      "link": "https://github.com/DragonautMk/ffta-napulitano",
+      "by": "DragonautMk",
+      "added": "2026-12-21",
+      "updated": "2026-12-21"
+    },
+    {
       "id": "no-laws",
       "name": "No Laws",
       "version": "0.9",
