@@ -24,6 +24,11 @@ class Rules(unittest.TestCase):
             act(*arguments)
         self.assertIn(part, str(caught.exception))
 
+    def test_later_files(self):
+        for name, level in {"data/items.json": 0, "data/world_map.json": 2, "graphics/world_map/1.png": 2,
+                            "text/nap/language.json": 3, "text/it/strings/names.json": 0}.items():
+            self.assertEqual(index.later_level(name), level, name)
+
     def test_links(self):
         for text, found in {
             "https://github.com/a/b": ("https://github.com/a/b", ""),

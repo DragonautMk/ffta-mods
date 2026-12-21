@@ -6,6 +6,7 @@
 
 Everything that comes from issues and mods is untrusted: it is never executed or put in a shell.
 """
+import fnmatch
 import contextlib, datetime, io, json, os, re, signal, subprocess, sys, tempfile, tomllib, traceback, urllib.request, zipfile
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -209,6 +210,12 @@ def plain(text, limit=300):
     return text if len(text) <= limit else text[:limit - 1] + "…"
 
 
+def later_level(name):
+    """The API level that a file needs: a name, a folder that ends with `/`, or a pattern with `*`."""
+    fits = lambda key: name == key or key.endswith("/") and name.startswith(key) or "*" in key and fnmatch.fnmatchcase(name, key)
+    return max((level for key, level in CONFIG["later_files"].items() if fits(key)), default=0)
+
+
 def describe(tag, names, read):
     for name in names:
         if name.lower().endswith((".gba", ".sav", ".srm", ".ffstate", ".ffpack")) or name.startswith("originals/"):
@@ -244,8 +251,9 @@ def describe(tag, names, read):
         fits = [(len(start), area) for area, starts in CONFIG["areas"].items() for start in starts if name.startswith(start)]
         if fits:
             areas.add(max(fits)[1])
-        if CONFIG["later_files"].get(name, 0) > api:
-            raise Refused(f"`{name}` needs `api = {CONFIG['later_files'][name]}` in `mod.toml`.")
+        level = later_level(name)
+        if level > api:
+            raise Refused(f"`{name}` needs `api = {level}` in `mod.toml`.")
     if not areas:
         raise Refused("It has no files that change the game. They must be beside `mod.toml`, such as `data/items.json`.")
     for name in names:
