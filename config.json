@@ -4,7 +4,7 @@
     "data/equipment.json": 2, "data/job_requirements.json": 2, "data/mission_items.json": 2, "data/new_game.json": 2,
     "data/new_items.json": 2, "data/progress.json": 2, "data/random_items.json": 2, "data/recruits.json": 2,
     "data/rules.json": 2, "data/rumors.json": 2, "data/world_map.json": 2, "graphics/world_map/": 2,
-    "text/*/language.json": 3
+    "text/*/language.json": 3, "hd/": 3
   },
   "areas": {
     "abilities": ["data/abilities.json", "data/ability_lists.json", "data/effects.json"],
@@ -13,6 +13,7 @@
     "clans": ["data/clans.json"],
     "events": ["data/events/", "data/scenes.json"],
     "font": ["data/font.json", "graphics/font/"],
+    "hd_pictures": ["hd/"],
     "interface": ["data/interface_icons.json", "graphics/"],
     "items": ["data/items.json", "data/new_items.json", "data/mission_items.json", "data/random_items.json", "data/item_icons.json", "graphics/item_icons/"],
     "jobs": ["data/jobs.json", "data/equipment.json", "data/job_requirements.json", "graphics/job_labels/"],
