@@ -2,22 +2,6 @@
   "checked": "2026-12-28",
   "mods": [
     {
-      "id": "clan-expansion",
-      "name": "Clan Expansion",
-      "version": "0.1.0",
-      "author": "DragonautMk",
-      "description": "Increases the European clan capacity from 24 to 27 members.",
-      "areas": [
-        "clans"
-      ],
-      "api": 7,
-      "needs": [],
-      "link": "https://github.com/DragonautMk/ffta-clan-expansion",
-      "by": "DragonautMk",
-      "added": "2026-12-28",
-      "updated": "2026-12-28"
-    },
-    {
       "id": "clan-expansion-50",
       "name": "Clan Expansion 50",
       "version": "0.1.0",
