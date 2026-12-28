@@ -292,8 +292,10 @@ def describe(tag, names, read):
         level = namespace_contracts()["clan-capacity"]
         if api < level:
             raise Refused(f"`clan_capacity` needs `api = {level}` in `mod.toml`.")
-        if type(capacity) is not int or capacity != 27:
-            raise Refused("`clan_capacity` must be 27.")
+        if type(capacity) is not int or capacity not in (27, 50):
+            raise Refused("`clan_capacity` must be 27 or 50.")
+        if capacity == 50 and api < 8:
+            raise Refused("`clan_capacity = 50` needs `api = 8` in `mod.toml`.")
         areas.add("clans")
     for name in files:
         fits = [(len(start), area) for area, starts in CONFIG["areas"].items() for start in starts if name.startswith(start)]

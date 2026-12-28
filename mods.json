@@ -18,6 +18,22 @@
       "updated": "2026-12-28"
     },
     {
+      "id": "clan-expansion-50",
+      "name": "Clan Expansion 50",
+      "version": "0.1.0",
+      "author": "DragonautMk",
+      "description": "Increases the European clan capacity to 50 members.",
+      "areas": [
+        "clans"
+      ],
+      "api": 8,
+      "needs": [],
+      "link": "https://github.com/DragonautMk/ffta-mods/tree/mod/clan-expansion-50",
+      "by": "DragonautMk",
+      "added": "2026-12-28",
+      "updated": "2026-12-28"
+    },
+    {
       "id": "kdargel-a2-adventurers-rest",
       "name": "FFTA2: Sky Pirate Vaan",
       "version": "0.3",

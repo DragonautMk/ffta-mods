@@ -1,5 +1,5 @@
 {
-  "releases": { "1": "1.3.0", "2": "1.4.0", "3": null, "4": null, "5": null, "6": null, "7": null },
+  "releases": { "1": "1.3.0", "2": "1.4.0", "3": null, "4": null, "5": null, "6": null, "7": null, "8": null },
   "namespaces": [
     {"id":"mod","introduced_api":1},
     {"id":"new-item","introduced_api":2},

@@ -63,6 +63,14 @@ class Rules(unittest.TestCase):
         files["mod.toml"] = manifest.replace(b"capacity = 27", b"capacity = 28")
         self.refused("must be 27", index.describe, None, list(files), files.__getitem__)
 
+    def test_fifty_member_clan_requires_api_eight(self):
+        manifest = TOML.replace(b"api = 1", b"api = 8") + b"clan_capacity = 50\n"
+        files = {"mod.toml": manifest}
+        mod = index.describe("v1.0", list(files), files.__getitem__)
+        self.assertEqual((mod["api"], mod["areas"]), (8, ["clans"]))
+        files["mod.toml"] = manifest.replace(b"api = 8", b"api = 7")
+        self.refused("needs `api = 8`", index.describe, None, list(files), files.__getitem__)
+
     def test_links(self):
         for text, found in {
             "https://github.com/a/b": ("https://github.com/a/b", ""),
