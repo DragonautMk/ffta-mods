@@ -19,7 +19,7 @@ REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "DragonautMk/ffta-mods")
 OWNER = REPOSITORY.split("/")[0]
 
 KINDS = (".json", ".png", ".wav", ".mid", ".sf2", ".toml", ".md", ".txt")  # What the game installs.
-FIELDS = {"id", "api", "name", "version", "author", "description", "game", "requires", "after", "incompatible", "changes", "source", "options"}
+FIELDS = {"id", "api", "name", "version", "author", "description", "game", "requires", "after", "incompatible", "changes", "source", "options", "claims", "requires_assets", "clan_capacity"}
 TWO_NAMES = {"github.com", "codeberg.org", "gitea.com", "bitbucket.org"}
 MAX_ZIP, MAX_CONTENT, MAX_FILES, MAX_MODS = 64 << 20, 512 << 20, 50_000, 20
 
@@ -215,6 +215,45 @@ def later_level(name):
     fits = lambda key: name == key or key.endswith("/") and name.startswith(key) or "*" in key and fnmatch.fnmatchcase(name, key)
     return max((level for key, level in CONFIG["later_files"].items() if fits(key)), default=0)
 
+def namespace_contracts():
+    found = {}
+    for namespace in CONFIG.get("namespaces", []):
+        name = namespace.get("id")
+        introduced = namespace.get("introduced_api")
+        if not isinstance(name, str) or type(introduced) is not int or introduced < 1 or str(introduced) not in CONFIG["releases"]:
+            raise Refused("The mod index has an invalid namespace contract.")
+        if name in found:
+            raise Refused(f"The mod index repeats namespace `{plain(name)}`.")
+        found[name] = introduced
+    return found
+
+def check_namespace_requirements(manifest, api):
+    contracts = namespace_contracts()
+    if manifest.get("claims") is not None:
+        if api < 5:
+            raise Refused("`claims` needs `api = 5` or later.")
+        if contracts.get("rumor") is None or api < contracts["rumor"]:
+            raise Refused("The rumor namespace contract is missing or newer than this mod.")
+    requirements = manifest.get("requires_assets")
+    if requirements is not None:
+        if api < 5:
+            raise Refused("`requires_assets` needs `api = 5` or later.")
+        names = {"rumors": "rumor", "items": "new-item", "dialogue": "dialogue-line", "sprite_frames": "sprite-frame", "battle_units": "battle-unit"}
+        for field, namespace in names.items():
+            if requirements.get(field):
+                if contracts.get(namespace) is None or api < contracts[namespace]:
+                    raise Refused(f"The `{namespace}` namespace contract is missing or newer than this mod.")
+
+def has_added_character_reference(data):
+    def values(value):
+        return value.values() if isinstance(value, dict) else ()
+
+    return any(
+        isinstance(unit.get("character"), str)
+        for battle in values(data.get("battles") if isinstance(data, dict) else None)
+        for unit in values(battle.get("units") if isinstance(battle, dict) else None)
+        if isinstance(unit, dict)
+    )
 
 def describe(tag, names, read):
     for name in names:
@@ -241,12 +280,21 @@ def describe(tag, names, read):
         raise Refused(f"The highest tag is `{plain(tag)}`, but `mod.toml` says version `{version}`. The game refuses that: make them equal.")
     if str(api) not in CONFIG["releases"]:
         raise Refused(f"`api = {api}` is not a level that this index knows. It knows {', '.join(CONFIG['releases'])}.")
+    check_namespace_requirements(manifest, api)
     if manifest.get("game", "eur") != "eur":
         raise Refused('`game` must be `"eur"`.')
 
     # The files of a choice count as files of the mod.
     files = {re.sub(r"^options/[^/]+/[^/]+/", "", name) for name in names}
     areas = set()
+    if "clan_capacity" in manifest:
+        capacity = manifest["clan_capacity"]
+        level = namespace_contracts()["clan-capacity"]
+        if api < level:
+            raise Refused(f"`clan_capacity` needs `api = {level}` in `mod.toml`.")
+        if type(capacity) is not int or capacity != 27:
+            raise Refused("`clan_capacity` must be 27.")
+        areas.add("clans")
     for name in files:
         fits = [(len(start), area) for area, starts in CONFIG["areas"].items() for start in starts if name.startswith(start)]
         if fits:
@@ -259,9 +307,14 @@ def describe(tag, names, read):
     for name in names:
         if name.endswith(".json"):
             try:
-                json.loads(read(name))
+                data = json.loads(read(name))
             except (ValueError, RecursionError) as error:
                 raise Refused(f"`{plain(name)}` is not valid JSON: {plain(error)}")
+            filename = re.sub(r"^options/[^/]+/[^/]+/", "", name)
+            if filename == "data/battles.json" and has_added_character_reference(data):
+                level = namespace_contracts()["new-character"]
+                if api < level:
+                    raise Refused(f"`{plain(name)}` needs `api = {level}` for added character references.")
 
     needs = manifest.get("requires", [])
     needs = [need.get("mod", "") if isinstance(need, dict) else need for need in needs] if isinstance(needs, list) else []

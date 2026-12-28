@@ -29,7 +29,7 @@ For the mod of someone else, the maintainer decides.
 | File | What it is |
 |---|---|
 | `mods.json` | The list. Only the workflow writes it |
-| `config.json` | Levels of the mod API with the release that brought them, files of each area, and `blocked`: ids, links and GitHub names that are refused |
+| `config.json` | Levels of the mod API with the release that brought them, cross-mod namespace contracts, files of each area, and `blocked`: ids, links and GitHub names that are refused |
 | `index.py` | Checks mods and writes the list. `python3 index.py look <link>` shows what it thinks of a mod. Needs Python 3.11 and Git |
 | `site/` | The page |
 | `.github/workflows/index.yml` | Runs for each issue and once a day, when it reads every mod again. A mod that cannot be read for seven days is hidden until it can |

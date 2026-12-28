@@ -25,9 +25,43 @@ class Rules(unittest.TestCase):
         self.assertIn(part, str(caught.exception))
 
     def test_later_files(self):
-        for name, level in {"data/items.json": 0, "data/world_map.json": 2, "graphics/world_map/1.png": 2,
+        for name, level in {"data/items.json": 0, "data/new_characters.json": 6, "data/world_map.json": 2, "graphics/world_map/1.png": 2,
                             "text/nap/language.json": 3, "text/it/strings/names.json": 0}.items():
             self.assertEqual(index.later_level(name), level, name)
+
+    def test_namespace_contracts(self):
+        contracts = index.namespace_contracts()
+        self.assertEqual(set(contracts), {
+            "mod", "new-item", "new-character", "clan-capacity", "song", "sample", "effect", "instrument",
+            "dialogue-line", "sprite-frame", "animation-action", "battle-unit",
+            "new-language", "font-slot", "rumor", "event-task", "hd-texture-square",
+        })
+        self.assertEqual(contracts["rumor"], 2)
+        self.assertEqual(contracts["new-item"], 2)
+        self.assertEqual(contracts["new-character"], 6)
+        self.assertEqual(contracts["new-language"], 3)
+        index.check_namespace_requirements({"claims": {"rumors": []}}, 5)
+        index.check_namespace_requirements({"requires_assets": {"items": ["base:0601"]}}, 5)
+        self.refused("claims", index.check_namespace_requirements, {"claims": {"rumors": []}}, 4)
+        self.refused("requires_assets", index.check_namespace_requirements, {"requires_assets": {"items": ["base:0601"]}}, 4)
+
+    def test_added_characters_need_api_six(self):
+        battle = b'{"battles":{"0001":{"units":{"01":{"character":"owner:aster"}}}}}'
+        for file in ("data/battles.json", "options/level/hard/data/battles.json"):
+            files = {"mod.toml": TOML, file: battle}
+            self.refused("needs `api = 6`", index.describe, None, list(files), files.__getitem__)
+            files["mod.toml"] = TOML.replace(b"api = 1", b"api = 6")
+            self.assertEqual(index.describe(None, list(files), files.__getitem__)["api"], 6)
+
+    def test_clan_capacity_is_a_manifest_only_api_seven_mod(self):
+        manifest = TOML.replace(b"api = 1", b"api = 7") + b"clan_capacity = 27\n"
+        files = {"mod.toml": manifest}
+        mod = index.describe("v1.0", list(files), files.__getitem__)
+        self.assertEqual((mod["api"], mod["areas"]), (7, ["clans"]))
+        files["mod.toml"] = manifest.replace(b"api = 7", b"api = 6")
+        self.refused("needs `api = 7`", index.describe, None, list(files), files.__getitem__)
+        files["mod.toml"] = manifest.replace(b"capacity = 27", b"capacity = 28")
+        self.refused("must be 27", index.describe, None, list(files), files.__getitem__)
 
     def test_links(self):
         for text, found in {

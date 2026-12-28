@@ -1,15 +1,34 @@
 {
-  "releases": { "1": "1.3.0", "2": "1.4.0", "3": null },
+  "releases": { "1": "1.3.0", "2": "1.4.0", "3": null, "4": null, "5": null, "6": null, "7": null },
+  "namespaces": [
+    {"id":"mod","introduced_api":1},
+    {"id":"new-item","introduced_api":2},
+    {"id":"new-character","introduced_api":6},
+    {"id":"clan-capacity","introduced_api":7},
+    {"id":"song","introduced_api":1},
+    {"id":"sample","introduced_api":1},
+    {"id":"effect","introduced_api":1},
+    {"id":"instrument","introduced_api":1},
+    {"id":"dialogue-line","introduced_api":1},
+    {"id":"sprite-frame","introduced_api":1},
+    {"id":"animation-action","introduced_api":1},
+    {"id":"battle-unit","introduced_api":1},
+    {"id":"new-language","introduced_api":3},
+    {"id":"font-slot","introduced_api":1},
+    {"id":"rumor","introduced_api":2},
+    {"id":"event-task","introduced_api":1},
+    {"id":"hd-texture-square","introduced_api":3}
+  ],
   "later_files": {
     "data/equipment.json": 2, "data/job_requirements.json": 2, "data/mission_items.json": 2, "data/new_game.json": 2,
-    "data/new_items.json": 2, "data/progress.json": 2, "data/random_items.json": 2, "data/recruits.json": 2,
+    "data/new_items.json": 2, "data/new_characters.json": 6, "data/progress.json": 2, "data/random_items.json": 2, "data/recruits.json": 2,
     "data/rules.json": 2, "data/rumors.json": 2, "data/world_map.json": 2, "graphics/world_map/": 2,
     "text/*/language.json": 3, "hd/": 3
   },
   "areas": {
     "abilities": ["data/abilities.json", "data/ability_lists.json", "data/effects.json"],
     "battles": ["data/battles.json"],
-    "characters": ["data/characters.json"],
+    "characters": ["data/characters.json", "data/new_characters.json"],
     "clans": ["data/clans.json"],
     "events": ["data/events/", "data/scenes.json"],
     "font": ["data/font.json", "graphics/font/"],
