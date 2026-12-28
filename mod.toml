@@ -1,0 +1,8 @@
+id = "clan-expansion-50"
+api = 8
+name = "Clan Expansion 50"
+version = "0.1.0"
+description = "Increases the European clan capacity to 50 members."
+game = "eur"
+clan_capacity = 50
+changes = ["clans"]
