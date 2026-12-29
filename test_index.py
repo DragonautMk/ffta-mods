@@ -32,7 +32,7 @@ class Rules(unittest.TestCase):
     def test_namespace_contracts(self):
         contracts = index.namespace_contracts()
         self.assertEqual(set(contracts), {
-            "mod", "new-item", "new-character", "clan-capacity", "song", "sample", "effect", "instrument",
+            "mod", "new-item", "new-character", "clan-capacity", "authored-recruit", "authored-speaker", "song", "sample", "effect", "instrument",
             "dialogue-line", "sprite-frame", "animation-action", "battle-unit",
             "new-language", "font-slot", "rumor", "event-task", "hd-texture-square",
         })
@@ -70,6 +70,26 @@ class Rules(unittest.TestCase):
         self.assertEqual((mod["api"], mod["areas"]), (8, ["clans"]))
         files["mod.toml"] = manifest.replace(b"api = 8", b"api = 7")
         self.refused("needs `api = 8`", index.describe, None, list(files), files.__getitem__)
+
+    def test_qualified_recruits_and_speakers_require_their_api(self):
+        for file, payload, level in (
+            ("data/recruits.json", b'{"lists":{"quin":{"01":{"character":"owner:aster"}}}}', 9),
+            ("data/events/0001.json", b'{"event":{"commands":[{"do":"say","unit":"owner:aster"}]}}', 10),
+        ):
+            for name in (file, f"options/extra/on/{file}"):
+                manifest = lambda api: TOML.replace(b"api = 1", f"api = {api}".encode())
+                files = {"mod.toml": manifest(level - 1), name: payload}
+                self.refused(f"needs `api = {level}`", index.describe, None, list(files), files.__getitem__)
+                files["mod.toml"] = manifest(level)
+                self.assertEqual(index.describe(None, list(files), files.__getitem__)["api"], level)
+
+    def test_numeric_speaker_and_stock_recruit_keep_older_api(self):
+        files = {
+            "mod.toml": TOML.replace(b"api = 1", b"api = 2"),
+            "data/events/0001.json": b'{"event":{"commands":[{"do":"say","unit":128}]}}',
+            "data/recruits.json": b'{"lists":{"quin":{"01":{"character":"quin"}}}}',
+        }
+        self.assertEqual(index.describe(None, list(files), files.__getitem__)["api"], 2)
 
     def test_links(self):
         for text, found in {

@@ -1,9 +1,11 @@
 {
-  "releases": { "1": "1.3.0", "2": "1.4.0", "3": null, "4": null, "5": null, "6": null, "7": null, "8": null },
+  "releases": { "1": "1.3.0", "2": "1.4.0", "3": "1.5.0", "4": "1.5.0", "5": "1.5.0", "6": "1.5.0", "7": "1.5.0", "8": "1.5.0", "9": "1.5.0", "10": "1.5.0" },
   "namespaces": [
     {"id":"mod","introduced_api":1},
     {"id":"new-item","introduced_api":2},
     {"id":"new-character","introduced_api":6},
+    {"id":"authored-recruit","introduced_api":9},
+    {"id":"authored-speaker","introduced_api":10},
     {"id":"clan-capacity","introduced_api":7},
     {"id":"song","introduced_api":1},
     {"id":"sample","introduced_api":1},

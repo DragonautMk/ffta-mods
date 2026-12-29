@@ -255,6 +255,31 @@ def has_added_character_reference(data):
         if isinstance(unit, dict)
     )
 
+def qualified_character_namespace(filename, data):
+    if not isinstance(data, dict):
+        return None
+
+    def values(value):
+        return value.values() if isinstance(value, dict) else ()
+
+    def qualified(value):
+        return isinstance(value, str) and ":" in value
+
+    if filename == "data/recruits.json":
+        if any(qualified(row.get("character"))
+               for candidates in values(data.get("lists"))
+               for row in values(candidates) if isinstance(row, dict)):
+            return "authored-recruit"
+    if re.fullmatch(r"data/events/[0-9]{4}\.json", filename):
+        event = data.get("event")
+        commands = event.get("commands") if isinstance(event, dict) else None
+        if isinstance(commands, list) and any(
+            isinstance(command, dict) and command.get("do") == "say" and qualified(command.get("unit"))
+            for command in commands
+        ):
+            return "authored-speaker"
+    return None
+
 def describe(tag, names, read):
     for name in names:
         if name.lower().endswith((".gba", ".sav", ".srm", ".ffstate", ".ffpack")) or name.startswith("originals/"):
@@ -317,6 +342,12 @@ def describe(tag, names, read):
                 level = namespace_contracts()["new-character"]
                 if api < level:
                     raise Refused(f"`{plain(name)}` needs `api = {level}` for added character references.")
+
+            namespace = qualified_character_namespace(filename, data)
+            if namespace:
+                level = namespace_contracts()[namespace]
+                if api < level:
+                    raise Refused(f"`{plain(name)}` needs `api = {level}` for qualified character references.")
 
     needs = manifest.get("requires", [])
     needs = [need.get("mod", "") if isinstance(need, dict) else need for need in needs] if isinstance(needs, list) else []
