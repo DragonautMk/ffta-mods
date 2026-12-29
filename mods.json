@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-28",
+  "checked": "2026-12-29",
   "mods": [
     {
       "id": "clan-expansion-50",
@@ -16,32 +16,6 @@
       "by": "DragonautMk",
       "added": "2026-12-28",
       "updated": "2026-12-28"
-    },
-    {
-      "id": "kdargel-a2-adventurers-rest",
-      "name": "FFTA2: Sky Pirate Vaan",
-      "version": "0.3",
-      "author": "kdargel",
-      "description": "The rumor \"Sky Pirate\" unlocks the mission \"Sky Pirate Vaan\" on Muskmallow Field from FFTA2: Penelo fights beside your clan to knock some sense into Vaan, who joins afterwards. Also the repeatable mission \"Rare Blue Goblin\" on Adventurer's Rest, for Blue Mages and Hunters who missed the goblins.",
-      "areas": [
-        "battles",
-        "characters",
-        "events",
-        "maps",
-        "missions",
-        "portraits",
-        "recruits",
-        "rumors",
-        "sprites",
-        "texts"
-      ],
-      "api": 2,
-      "needs": [],
-      "link": "https://github.com/KilianDargel/ffta-sky-pirate-vaan",
-      "by": "KilianDargel",
-      "added": "2026-12-23",
-      "updated": "2026-12-23",
-      "missing_since": "2026-12-27"
     },
     {
       "id": "mythril-clans",
