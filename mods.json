@@ -83,6 +83,26 @@
       "updated": "2026-12-21"
     },
     {
+      "id": "repeat-blue-goblins",
+      "name": "Repeat Blue Goblins",
+      "version": "0.2.1",
+      "author": "kdargel",
+      "description": "The repeatable mission \"Rare Blue Goblin\" on Adventurer's Rest from FFTA2: a single goblin with Goblin Punch at your clan's level, so Blue Mages and Hunters who missed the goblins still get their chance. 600 gil, no rewards.",
+      "areas": [
+        "battles",
+        "events",
+        "maps",
+        "missions",
+        "texts"
+      ],
+      "api": 2,
+      "needs": [],
+      "link": "https://github.com/KilianDargel/ffta-repeat-blue-goblins",
+      "by": "KilianDargel",
+      "added": "2026-12-29",
+      "updated": "2026-12-29"
+    },
+    {
       "id": "sky-pirate-vaan",
       "name": "FFTA2: Sky Pirate Vaan",
       "version": "0.5",
